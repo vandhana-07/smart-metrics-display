@@ -2,6 +2,12 @@
 
 Smart Metrics Display is a small full-stack dashboard for viewing business metrics. The React interface signs in authorized users with an email one-time password (OTP), then loads metric rows from a FastAPI service backed by MySQL.
 
+## Preview
+
+![Smart Metrics Display login screen](docs/screenshots/login.jpg)
+
+The local development login screen. Business metrics are available after email OTP authentication.
+
 ## Features
 
 - Email OTP login for addresses explicitly listed in the database.
