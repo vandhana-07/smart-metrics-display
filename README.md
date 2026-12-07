@@ -8,6 +8,10 @@ Smart Metrics Display is a small full-stack dashboard for viewing business metri
 
 The local development login screen. Business metrics are available after email OTP authentication.
 
+![Smart Metrics Display dashboard](docs/screenshots/dashboard.png)
+
+Dashboard screenshot supplied from a local run; displayed values can differ from the sample schema.
+
 ## Features
 
 - Email OTP login for addresses explicitly listed in the database.
