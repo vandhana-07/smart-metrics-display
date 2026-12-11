@@ -15,7 +15,9 @@ Dashboard screenshot supplied from a local run; displayed values can differ from
 ## Features
 
 - Email OTP login for addresses explicitly listed in the database.
+- Resend OTP control with a 60-second countdown matching the backend cooldown.
 - A dashboard for Revenue, Customers, Orders, Profit, Growth, and additional metric rows.
+- Metric creation timestamps and `Y`/`N` active status in MySQL; inactive rows are omitted from the dashboard API.
 - MySQL schema and sample metrics for local setup.
 - Rate-limited API endpoints and one-hour bearer tokens.
 - FastAPI's interactive API reference at `/docs`.
@@ -43,6 +45,7 @@ backend/
   rate_limiter.py    IP-based rate limiting
   requirements.txt   Pinned Python dependencies
   schema.sql         Database and sample metric initialization
+  migrate_metrics_metadata.sql  One-time update for existing metrics tables
 frontend/
   src/               React app, login, dashboard, and API client
   package.json       Frontend scripts and dependencies
@@ -131,11 +134,25 @@ The frontend currently points to `http://127.0.0.1:8000` in `frontend/src/api.js
 
 `backend/schema.sql` creates:
 
-- `metrics`: unique metric name, decimal value, and optional unit.
+- `metrics`: unique metric name, decimal value, optional unit, creation timestamp, and `Y`/`N` active status.
 - `authorized_users`: unique email, display name, active flag, and creation timestamp. Users are added manually; there is no user-administration screen.
 - `email_otps`: one current OTP hash per email, its expiry, failed-attempt count, and creation time. Successful verification deletes the row.
 
-The sample rows are illustrative INR and count values. Replace them with your own metrics before using the dashboard for real reporting. Add or update metric rows directly in MySQL; the application does not currently provide a metrics editor.
+The sample rows are illustrative INR and count values. Replace them with your own metrics before using the dashboard for real reporting. Add or update metric rows directly in MySQL; the application does not currently provide a metrics editor. Each metric has a `created_at` timestamp and an `is_active` value of `Y` or `N`. The dashboard API returns only active (`Y`) rows.
+
+For an existing database, run this one-time migration from the project root:
+
+```bash
+mysql -u root -p < backend/migrate_metrics_metadata.sql
+```
+
+Existing metrics receive the time the migration runs as `created_at`; their original creation time was not stored. To hide a metric, mark it inactive in MySQL:
+
+```sql
+UPDATE smart_metrics.metrics SET is_active = 'N' WHERE metric_name = 'Orders';
+```
+
+To show it again, set `is_active` to `'Y'`.
 
 ## API usage
 
@@ -146,7 +163,7 @@ All request and response bodies are JSON. Open `http://127.0.0.1:8000/docs` for 
 | `GET /` | None | Returns an API-running message. |
 | `POST /send-otp` | None | Accepts `{"email":"you@example.com"}` and emails a code to an active authorized address. |
 | `POST /verify-otp` | None | Accepts `{"email":"you@example.com","otp":"123456"}` and returns a bearer access token on success. |
-| `GET /metrics` | `Authorization: Bearer <access_token>` | Returns metric records with `id`, `metric_name`, `metric_value`, and `unit`. |
+| `GET /metrics` | `Authorization: Bearer <access_token>` | Returns active metric records with `id`, `metric_name`, `metric_value`, `unit`, `created_at`, and `is_active`. |
 
 Example login requests:
 
