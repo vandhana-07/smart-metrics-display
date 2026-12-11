@@ -134,7 +134,14 @@ def get_metrics(
     cursor = conn.cursor(dictionary=True)
 
     try:
-        cursor.execute("SELECT * FROM metrics")
+        cursor.execute(
+            """
+            SELECT id, metric_name, metric_value, unit, created_at, is_active
+            FROM metrics
+            WHERE is_active = 'Y'
+            ORDER BY id
+            """
+        )
         return cursor.fetchall()
 
     finally:
