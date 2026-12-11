@@ -14,13 +14,15 @@ import {
 
 import { getMetrics } from "../api";
 
-const metricIcons = {
-    Revenue: IndianRupee,
-    Customers: Users,
-    Orders: ShoppingCart,
-    Profit: Wallet,
-    Growth: TrendingUp
-};
+const metricStyles = new Map([
+    ["Revenue", { Icon: IndianRupee, tone: "green" }],
+    ["Customers", { Icon: Users, tone: "blue" }],
+    ["Orders", { Icon: ShoppingCart, tone: "amber" }],
+    ["Profit", { Icon: Wallet, tone: "violet" }],
+    ["Growth", { Icon: TrendingUp, tone: "lime" }]
+]);
+
+const defaultMetricStyle = { Icon: Activity, tone: "green" };
 
 export default function Dashboard({ token, setToken }) {
     const [metrics, setMetrics] = useState([]);
@@ -93,78 +95,91 @@ export default function Dashboard({ token, setToken }) {
     };
 
     return (
-        <div className="dashboard-container">
-
+        <div className="dashboard-shell">
             <header className="dashboard-header">
-                <div>
-                    <h1>Smart Metrics Display</h1>
-                    <p>Business performance overview</p>
+                <div className="dashboard-header-inner">
+                    <div className="dashboard-brand">
+                        <span className="brand-mark" aria-hidden="true">
+                            <Activity size={19} />
+                        </span>
+                        <span>Smart Metrics Display</span>
+                    </div>
+                    <button className="logout-button" onClick={handleLogout}>
+                        <LogOut size={17} aria-hidden="true" />
+                        Log out
+                    </button>
                 </div>
-
-                <button
-                    className="logout-button"
-                    onClick={handleLogout}
-                >
-                    <LogOut size={18} />
-                    Logout
-                </button>
             </header>
 
-            <div className="dashboard-toolbar">
-                <h2>Key Metrics</h2>
-
-                <button
-                    className="refresh-button"
-                    onClick={() =>
-                        setRefreshCount((count) => count + 1)
-                    }
-                    disabled={loading}
-                >
-                    <RefreshCw size={18} />
-                    Refresh
-                </button>
-            </div>
-
-            {loading && <p>Loading metrics...</p>}
-
-            {error && (
-                <div className="error-message">{error}</div>
-            )}
-
-            {!loading && !error && metrics.length === 0 && (
-                <p>No metrics available.</p>
-            )}
-
-            {!loading && !error && (
-                <div className="metrics-grid">
-                    {metrics.map((metric) => {
-                        const Icon =
-                            metricIcons[metric.metric_name] || Activity;
-
-                        return (
-                            <div
-                                className="metric-card"
-                                key={metric.id}
-                            >
-                                <div className="metric-icon">
-                                    <Icon size={26} />
-                                </div>
-
-                                <h3>{metric.metric_name}</h3>
-
-                                <h2>
-                                    {formatValue(
-                                        metric.metric_value,
-                                        metric.unit
-                                    )}
-                                </h2>
-
-                                <p>{metric.unit}</p>
-                            </div>
-                        );
-                    })}
+            <main className="dashboard-container">
+                <div className="dashboard-intro">
+                    <h1>Business overview</h1>
                 </div>
-            )}
+
+                <div className="dashboard-toolbar">
+                    <div>
+                        <h2>Key metrics</h2>
+                        {!loading && !error && metrics.length > 0 && (
+                            <p className="metric-count">
+                                {metrics.length} active {metrics.length === 1 ? "metric" : "metrics"}
+                            </p>
+                        )}
+                    </div>
+
+                    <button
+                        className="refresh-button"
+                        onClick={() =>
+                            setRefreshCount((count) => count + 1)
+                        }
+                        disabled={loading}
+                    >
+                        <RefreshCw size={17} aria-hidden="true" />
+                        Refresh
+                    </button>
+                </div>
+
+                {loading && <p className="dashboard-status" role="status">Loading metrics…</p>}
+
+                {error && (
+                    <div className="error-message" role="alert">{error}</div>
+                )}
+
+                {!loading && !error && metrics.length === 0 && (
+                    <p className="dashboard-status">No active metrics to display.</p>
+                )}
+
+                {!loading && !error && metrics.length > 0 && (
+                    <div className="metrics-grid">
+                        {metrics.map((metric) => {
+                            const { Icon, tone } =
+                                metricStyles.get(metric.metric_name) ?? defaultMetricStyle;
+
+                            return (
+                                <article
+                                    className="metric-card"
+                                    data-tone={tone}
+                                    key={metric.id}
+                                >
+                                    <div className="metric-icon">
+                                        <Icon size={22} aria-hidden="true" />
+                                    </div>
+
+                                    <h3>{metric.metric_name}</h3>
+
+                                    <p className="metric-value">
+                                        {formatValue(
+                                            metric.metric_value,
+                                            metric.unit
+                                        )}
+                                    </p>
+
+                                    {metric.unit && <p className="metric-unit">{metric.unit}</p>}
+                                </article>
+                            );
+                        })}
+                    </div>
+                )}
+            </main>
         </div>
     );
 }

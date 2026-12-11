@@ -1,14 +1,22 @@
-
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
 
 :root {
-    font-family: "Inter", sans-serif;
-    color: #0f172a;
-    background: #f1f5f9;
+    font-family: "Inter", system-ui, sans-serif;
+    color: #1c2d24;
+    background: #f5f5ee;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+
+    --page: #f5f5ee;
+    --surface: #fffefa;
+    --ink: #1c2d24;
+    --muted: #59685f;
+    --line: #dce2d8;
+    --green: #255740;
+    --green-dark: #194531;
+    --focus: #397657;
+    --headline: Georgia, "Times New Roman", serif;
 }
 
 * {
@@ -17,7 +25,9 @@
 
 body {
     margin: 0;
-    min-width: 320px;
+}
+
+#root {
     min-height: 100vh;
 }
 
@@ -32,7 +42,11 @@ button {
 
 button:disabled {
     cursor: not-allowed;
-    opacity: 0.6;
+}
+
+:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
 }
 
 h1,
@@ -40,8 +54,4 @@ h2,
 h3,
 p {
     margin: 0;
-}
-
-#root {
-    min-height: 100vh;
 }
