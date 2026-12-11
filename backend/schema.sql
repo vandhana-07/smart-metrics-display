@@ -12,7 +12,9 @@ CREATE TABLE IF NOT EXISTS metrics (
     id INT PRIMARY KEY AUTO_INCREMENT,
     metric_name VARCHAR(100) UNIQUE NOT NULL,
     metric_value DECIMAL(15, 2) NOT NULL,
-    unit VARCHAR(20)
+    unit VARCHAR(20),
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    is_active ENUM('Y', 'N') NOT NULL DEFAULT 'Y'
 );
 
 -- Table 2: Authorized users
