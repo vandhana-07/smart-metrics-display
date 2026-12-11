@@ -387,12 +387,38 @@
     --metric-color: #285e43;
     --metric-bg: #e6f1e5;
 
+    position: relative;
+    isolation: isolate;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     min-width: 0;
+    min-height: clamp(186px, 18vw, 218px);
     padding: clamp(17px, 2vw, 25px);
-    box-shadow: 0 4px 10px #24382308;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 100% 0%, var(--metric-bg), transparent 68%),
+        var(--surface);
+    box-shadow: 0 1px 2px #24382308, 0 8px 20px -12px #24382338;
+}
+
+.metric-card::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -53px;
+    right: -42px;
+    width: 140px;
+    aspect-ratio: 1;
+    background: repeating-radial-gradient(
+        circle,
+        transparent 0 10px,
+        var(--metric-color) 10px 11px,
+        transparent 11px 16px
+    );
+    border-radius: 50%;
+    opacity: 0.17;
+    pointer-events: none;
 }
 
 .metric-card[data-tone="blue"] {
@@ -418,12 +444,14 @@
 .metric-icon {
     display: grid;
     place-items: center;
-    width: 43px;
-    height: 43px;
+    width: 48px;
+    height: 48px;
     margin-bottom: 22px;
-    border-radius: 11px;
+    border: 1px solid #ffffffb3;
+    border-radius: 13px;
     color: var(--metric-color);
     background: var(--metric-bg);
+    box-shadow: 0 3px 8px #2438230d;
 }
 
 .metric-card h3 {
@@ -445,12 +473,16 @@
 }
 
 .metric-unit {
-    width: 100%;
+    max-width: 100%;
     margin-top: auto;
-    padding-top: 10px;
-    border-top: 1px solid var(--line);
-    color: var(--muted);
-    font-size: 0.78rem;
+    padding: 4px 9px;
+    border-radius: 6px;
+    color: var(--metric-color);
+    background: var(--metric-bg);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
 }
 
 .dashboard-status {
@@ -502,6 +534,8 @@
     }
 
     .metric-icon {
+        width: 42px;
+        height: 42px;
         margin-bottom: 14px;
     }
 
